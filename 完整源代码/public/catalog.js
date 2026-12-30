@@ -1762,3 +1762,32 @@ for (const id of ["W05","W07"]) {
 catalog.push({id:"X17O",name:"雪宝 · 肩上毛绒公仔",character:"雪宝",cat:"玩偶",series:"冰雪奇缘系列",photo:"photos/clean/X17O.jpg",tilePhoto:"photos/square/X17O.jpg",bg:"#fff",source:"https://xhslink.com/o/4JgBq573EtQ",sourceName:"云尼娜雪糕 · 12/30 特卖图鉴",productSource:"https://usshoppingsos.com/products/hkdl-shoulder-plush-frozen-olag",price:null,reported:false,unverified:true,reference:true,detail:"60区图鉴中出现雪宝毛绒公仔，与该商品外观相符，具体尺寸及发售批次仍待核实。"});
 // For photographs where the image is small or a product variant may exist, retain the reference flag rather than assert exact SKU.
 for (const p of catalog) if (["X17N","X17J","X17S"].includes(p.id)) {p.reference=true;p.unverified=true;p.reported=false;p.detail+="外观对应，具体尺寸及批次待核实。";}
+
+const hideAndSeekLaunch = 'https://www.disney-magical-kingdom-blog.com/2021/02/Hong-Kong-Disneyland-spring-into-dance-plus-hide-and-seek-nerchandise-2021.html';
+const hideAndSeekShellieMay = 'https://www.mineaura.me/products/4608221';
+const hideAndSeekCharms = [
+  ['HS01', '达菲', '束口袋', hideAndSeekLaunch],
+  ['HS02', '雪莉玫', '花篮', hideAndSeekShellieMay],
+  ['HS03', '杰拉多尼', '牛仔布袋', hideAndSeekLaunch],
+  ['HS04', '星黛露', '粉色提篮', hideAndSeekLaunch],
+];
+
+catalog.push(...hideAndSeekCharms.map(([id, character, design, productSource]) => {
+  const photo = 'photos/clean/' + id + '.jpg';
+  const observed = id === 'HS02';
+  return {
+    id,
+    character,
+    name: character + ' · 捉迷藏' + design + '挂件',
+    cat: '挂件',
+    series: '捉迷藏系列',
+    photo,
+    tilePhoto: photo,
+    bg: '#fff',
+    productSource,
+    price: null,
+    ...(observed
+      ? {reported: true, sourceName: '用户提供的特卖现场照片', detail: '现场照片确认港版双粉花款。特卖价格以现场为准。'}
+      : {reference: true, originalPrice: 119, originalPriceSource: hideAndSeekLaunch, detail: '香港迪士尼乐园捉迷藏系列手机挂饰。特卖会单款库存与价格待确认。'}),
+  };
+}));

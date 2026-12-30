@@ -9,7 +9,7 @@
 <div class="grid2"><section><h2>近 30 日日期统计</h2><div class="box" id="daily"></div></section><section><h2>热门商品</h2><div class="box" id="popular"></div></section></div>
 <h2>商品共建审核</h2><div class="tabs" id="tabs"><button data-status="pending" aria-pressed="true">待审核</button><button class="secondary" data-status="approved">已通过</button><button class="secondary" data-status="rejected">已拒绝</button></div><div id="queue"></div>
 <p class="muted">UV 按匿名浏览器标识去重；PV 为每次加载页面（含刷新）。加购次数为成功点击加号的累计次数，移除不扣减历史事件；加购人数按标识去重。出卡次数为成功生成心愿卡的次数，下载仅统计按钮点击，不含长按保存。身份统计含默认进入模式，买卖身份可重叠。数据自统计上线起有效，关闭统计或请求未送达不计；每个浏览器每日最多记录 300 个事件。</p>
-</main><script src="/catalog.js?v=17"></script><script>
+</main><script src="/catalog.js?v=19"></script><script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let data,status='pending';
 const metric=(k)=>data.metrics.find(x=>x.kind===k)?.visitors||0;
