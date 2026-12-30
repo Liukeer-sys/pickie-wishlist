@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 264">
+<defs>
+ <linearGradient id="wall"><stop stop-color="#f9c7cc"/><stop offset=".36" stop-color="#fff1dc"/><stop offset=".72" stop-color="#ffe5d6"/><stop offset=".73" stop-color="#ffbfbe"/><stop offset="1" stop-color="#f2a8ba"/></linearGradient>
+ <linearGradient id="cap"><stop stop-color="#697ed5"/><stop offset=".55" stop-color="#7faff2"/><stop offset=".56" stop-color="#586dc2"/></linearGradient>
+ <g id="tower" stroke-linejoin="round">
+ <rect x="-15" y="0" width="30" height="139" fill="url(#wall)"/>
+ <path d="M-19 0H19L15 10H-15" fill="#f099a5"/><path d="M-21 0Q-7 -18 0 -70Q7 -18 21 0Z" fill="url(#cap)"/>
+ <path d="M0 -65V-86" stroke="#edaf50" stroke-width="2.3"/><circle cy="-70" r="3.6" fill="#ffd560"/>
+ <path d="M0 -87Q13 -95 25 -85Q15 -88 0 -76" fill="#f58799"/>
+ <path d="M-4 38V22Q0 13 4 22V38" fill="#8178ad"/><path d="M-17 48H17" stroke="#ffbd78" stroke-width="5"/>
+ </g>
+ <g id="tw"><path d="M0 -13Q2 -2 10 0Q2 2 0 13Q-2 2 -10 0Q-2 -2 0 -13" fill="#ffcb4b"/></g>
+ <g id="fire" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round">
+ <path id="ray" d="M0 -15Q0 -47 16 -55M-8 -14L-14 -32M15 -34L18 -37"/>
+ <use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/>
+ </g>
+ <g id="cloud" fill="#fff"><circle cx="0" r="45"/><circle cx="55" cy="17" r="41"/><circle cx="-57" cy="22" r="35"/><path d="M-100 30H100V99H-100Z"/></g>
+</defs>
+<use href="#fire" transform="translate(176 106) scale(.91)"/><use href="#fire" transform="translate(445 83) scale(.64)"/>
+<g opacity=".68"><use href="#cloud" transform="translate(503 224) scale(1.2)"/><use href="#cloud" transform="translate(198 233)"/></g>
+<use href="#tower" transform="translate(281 128) scale(.95)"/>
+<use href="#tower" transform="translate(369 131) scale(1.07)"/>
+<use href="#tower" transform="translate(330 109) scale(1.15)"/>
+<path d="M270 238V167H400V260Z" fill="#f5aeba"/><path d="M254 184L293 131H370L405 184Z" fill="url(#cap)"/>
+<use href="#tower" transform="translate(248 174) scale(.84)"/>
+<use href="#tower" transform="translate(407 169) scale(.8)"/>
+<path d="M227 201H438V265H227Z" fill="url(#wall)"/>
+<path d="M287 265V185L330 133L373 185V265" fill="url(#wall)"/>
+<path d="M280 190L330 130L380 190" stroke="#716ab2" stroke-width="10" fill="none"/>
+<path d="M281 186L330 128L379 186" stroke="#ffcc7f" stroke-width="5" fill="none"/>
+<circle cx="330" cy="180" r="14" fill="#fffaea" stroke="#edb15c" stroke-width="4"/><path d="M330 171V180L337 184" stroke="#70689f" stroke-width="2" fill="none"/>
+<path d="M308 265V230Q330 187 352 230V265Z" fill="#7777b2" stroke="#f5b275" stroke-width="5"/>
+<use href="#tower" transform="translate(282 202) scale(.74)"/><use href="#tower" transform="translate(377 202) scale(.74)"/>
+<use href="#tower" transform="translate(211 215) scale(.83)"/><use href="#tower" transform="translate(448 211) scale(.83)"/>
+<g fill="none" stroke="#96a0ca" stroke-width="1.1"><path d="M99 135Q97 174 149 215Q171 239 144 274M149 168L149 215M62 187L149 215"/></g>
+<g transform="translate(91 95) rotate(-14)" fill="#fa96ae">
+<circle cx="-25" cy="-23" r="18"/><circle cx="25" cy="-23" r="18"/><circle r="32"/><path d="M0 28L-5 38H6Z"/><path d="M-21 -12Q-16 -21 -9 -21" stroke="#ffdde2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(143 142) rotate(-11)"><ellipse rx="23" ry="28" fill="#ffd56b"/><path d="M-12 -14L-15 -9" stroke="#fff5c7" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(64 167) rotate(-28)"><ellipse rx="24" ry="29" fill="#8da8f4"/><path d="M-12 -14L-15 -9" stroke="#dce9ff" stroke-width="5" stroke-linecap="round"/></g>
+<use href="#tw" x="45" y="48"/><use href="#tw" x="223" y="66"/><use href="#tw" x="480" y="142"/><use href="#tw" x="163" y="193"/><use href="#tw" x="527" y="52"/>
+<g fill="#fff"><circle cx="305" cy="23" r="4"/><circle cx="112" cy="38" r="4"/><circle cx="514" cy="110" r="5"/><circle cx="36" cy="119" r="4"/><circle cx="196" cy="157" r="3"/></g>
+<use href="#cloud" transform="translate(126 272) scale(1.22)"/><use href="#cloud" transform="translate(226 276) scale(.84)"/><use href="#cloud" transform="translate(506 254) scale(1.28)"/><use href="#cloud" transform="translate(421 293)"/>
+</svg>

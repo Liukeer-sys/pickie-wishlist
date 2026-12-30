@@ -1,0 +1,2 @@
+/* Standalone hosting: no remote analytics or submission service. */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='privacy'){show('privacy','隐私与图片说明','<p>清单、备注与自选商品只保存在当前浏览器。本版不采集访问统计，也不上传投稿。</p><p>图鉴仅用于特卖选款参考，非迪士尼官方商店。商品价格和库存以现场为准。</p>')}if(b.dataset.act==='correct'){show('correction','反馈商品信息','<p>公开图鉴的在线纠错暂未接入。你可以先添加自己的商品，记录正确款式。</p><button class="primary" data-act="new">添加自选商品</button>')}});
