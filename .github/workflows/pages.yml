@@ -1,10 +1,10 @@
-name: Deploy Pickie to GitHub Pages
+name: Publish the Pickie redirect
 
 on:
   push:
     branches: [main]
     paths:
-      - 'GitHub静态版/**'
+      - '.github/pages/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -31,10 +31,10 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload static files
+      - name: Upload redirect page
         uses: actions/upload-pages-artifact@v4
         with:
-          path: GitHub静态版
+          path: .github/pages
       - name: Publish GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
