@@ -12,6 +12,11 @@
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "pickie-hk-wishlist", "migrations_dir": "drizzle" }
+    {
+      "binding": "DB",
+      "database_name": "pickie-hk-wishlist",
+      "database_id": "7ada2443-358e-4cbd-8b67-1160b0b21d7c",
+      "migrations_dir": "drizzle"
+    }
   ]
 }

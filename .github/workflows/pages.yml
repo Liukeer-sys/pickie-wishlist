@@ -31,6 +31,20 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Verify the public Pickie site
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+
+          const page = readFileSync('.github/pages/index.html', 'utf8');
+          const homepage = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+          if (!homepage) throw new Error('The redirect has no canonical URL');
+
+          const response = await fetch(homepage, { signal: AbortSignal.timeout(15000) });
+          if (!response.ok || !(await response.text()).includes('community.js')) {
+            throw new Error(`The full Pickie site did not load (HTTP ${response.status})`);
+          }
+          NODE
       - name: Upload redirect page
         uses: actions/upload-pages-artifact@v4
         with:
