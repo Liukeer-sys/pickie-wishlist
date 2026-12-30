@@ -244,7 +244,8 @@ function drainPreviews(){
  }
 }
 async function card(){
- const all=entries(),n=count(),note=state.note.trim(),pages=Math.ceil(all.length/6);
+ const all=entries(),note=state.note.trim(),pages=Math.ceil(all.length/6);
+ const canShareImages=typeof File==='function'&&typeof navigator.share==='function'&&typeof navigator.canShare==='function';
  show('card','我的心愿卡','<p>正在排版…</p>');
  try{
  const sheet=trial?await img('goods.png'):null;let out='';
@@ -294,11 +295,50 @@ async function card(){
    if(j%2===0)star(x+20,y+spaceH*.77,8,'#e6b76e');else heart(x+25,y+spaceH*.19,29,'#efbccb');
  }
  if(note){rect(80,1250,920,102,24,'#f1eafa');noteLines(note,106,1290,865)}
- // A single image per page: mobile long-press and an unobtrusive icon retain download access.
- out+='<div class="wish-sheet"><img alt="心愿卡第'+(page+1)+'张" class="card" src="'+c.toDataURL('image/png')+'"><button class="wish-download" data-act="download" data-id="'+page+'" aria-label="下载心愿卡第'+(page+1)+'张" title="下载心愿卡">'+icon('down')+'</button></div>';
+ const pageLabel=pages===1?'图片':'第 '+(page+1)+' 张';
+ const saveButton=canShareImages?'<button type="button" class="primary" data-act="save-card" data-id="'+page+'">保存'+pageLabel+'</button>':'';
+ const downloadLabel=canShareImages?'下载 PNG':'下载'+pageLabel;
+ out+='<div class="wish-actions">'+saveButton+'<button type="button" class="'+(canShareImages?'secondary':'primary')+'" data-act="download" data-id="'+page+'" aria-label="下载心愿卡第'+(page+1)+'张">'+icon('down')+downloadLabel+'</button></div>'+
+ '<div class="wish-sheet"><img alt="心愿卡第'+(page+1)+'张" class="card" src="'+c.toDataURL('image/png')+'"></div>';
  }
- if(screen==='card'&&panel.open){show('card','我的心愿卡',out+'<button class="link wish-back" data-act="list">返回修改</button>');if(typeof track==='function')track('card_generated')}
+ if(screen==='card'&&panel.open){
+   const saveAll=canShareImages&&pages>1?'<div class="wish-actions"><button type="button" class="primary" data-act="save-card" data-id="all">保存全部图片</button></div>':'';
+   const hint=canShareImages?'<p class="wish-save-hint">在系统菜单里选择「存储图像」或「保存图片」，也可长按图片保存。</p>':
+     '<p class="wish-save-hint wish-touch-tip">在手机上也可长按图片保存到相册。</p>';
+   show('card','我的心愿卡',saveAll+hint+out+'<button class="link wish-back" data-act="list">返回修改</button>');
+   if(typeof track==='function')track('card_generated');
+ }
  }catch(e){console.error(e);if(screen==='card'&&panel.open){basket();toast('出图失败，请重试或复制留言')}}
+}
+const wishCardFilename=page=>'Pickie-心愿卡-'+(page+1)+'.png';
+function downloadWishCard(image,page){
+ if(!image)return;
+ const link=document.createElement('a');
+ link.href=image.src;
+ link.download=wishCardFilename(page);
+ document.body.append(link);
+ link.click();
+ link.remove();
+ if(typeof track==='function')track('download');
+}
+async function saveWishCards(id){
+ const images=Array.from(panel.querySelectorAll('.wish-sheet .card'));
+ const pages=id==='all'?images.map((_,page)=>page):[Number(id)];
+ if(!pages.length||pages.some(page=>!images[page]))return;
+ try{
+   const files=pages.map(page=>{
+     const png=images[page].src;
+     const bytes=Uint8Array.from(atob(png.slice(png.indexOf(',')+1)),char=>char.charCodeAt(0));
+     return new File([bytes],wishCardFilename(page),{type:'image/png'});
+   });
+   const shareData={files};
+   // Keep this call in the original click so the browser can open its system menu.
+   if(navigator.canShare(shareData)){await navigator.share(shareData);return;}
+   if(pages.length===1){downloadWishCard(images[pages[0]],pages[0]);return;}
+ }catch(error){
+   if(error.name==='AbortError')return;
+ }
+ if(screen==='card'&&panel.open)toast('可逐张点「下载 PNG」，或长按图片保存');
 }
 function copyText(){
  let text=(trial?'【示例】':'')+(seller?'港迪特卖采购清单':'港迪特卖想找以下款式，麻烦帮忙看看，谢谢！')+'\n'+entries().map(p=>(seller?(state.items[p.id].done?'☑ ':'☐ '):'')+shareName(p)+' ×'+state.items[p.id].n).join('\n')+(state.note.trim()?'\n备注：'+state.note.trim():'');
@@ -328,7 +368,8 @@ document.addEventListener('click',e=>{
  if(act==='detail')detail(p);
  if(act==='copy'){if(typeof track==='function')track('copy');copyText();}
  if(act==='card')card();
- if(act==='download'){if(typeof track==='function')track('download');let a=document.createElement('a');a.href=document.querySelectorAll('.card')[Number(id)].src;a.download='Pickie-心愿卡-'+(Number(id)+1)+'.png';document.body.append(a);a.click();a.remove()}
+ if(act==='save-card'){void saveWishCards(id);return}
+ if(act==='download'){const page=Number(id);downloadWishCard(panel.querySelectorAll('.wish-sheet .card')[page],page);return}
  if(act==='pick'){
  if(it&&seller)return basket();
  if(it&&it.n>1)return basket();

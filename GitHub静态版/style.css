@@ -194,12 +194,15 @@ dialog::backdrop{background:#1b284f66;backdrop-filter:blur(3px)}body:has(dialog[
  .basket-actions{margin:11px -18px 0;padding:11px 18px calc(15px + env(safe-area-inset-bottom))}
 }
 
-/* Sticker collage preview: no instruction block, only the image and small action. */
+/* Wish card preview and export controls. */
 #panel[data-screen="card"] .body{padding-top:2px}
-.wish-sheet{position:relative;margin:0 0 14px;border-radius:18px;overflow:hidden;border:1px solid #e9e1ed;background:#fff9ed}
+.wish-sheet{margin:0 0 16px;border-radius:18px;overflow:hidden;border:1px solid #e9e1ed;background:#fff9ed}
 .wish-sheet .card{width:100%;display:block;border-radius:0}
-.wish-download{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fffffff2;color:#5269af;box-shadow:0 2px 9px #2c386a15}
-.wish-download svg{width:18px;height:18px}
+.wish-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.wish-actions button{flex:1;min-height:44px}
+.wish-save-hint{margin:0 0 10px;color:#536389;font-size:.85rem;line-height:1.5}
+.wish-touch-tip{display:none}
+@media(any-pointer:coarse){.wish-touch-tip{display:block}}
 .wish-back{min-height:38px;margin:0 auto;display:flex}
 
 /* Catalog product imagery: square cards; photographic fallback fills edge to edge. */
