@@ -1,11 +1,13 @@
 import { pickie } from "./pickie-api";
+import home from "./pickie.html?raw";
+import admin from "./admin.html?raw";
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
-    const response = await pickie(request, env as any);
+    const response = await pickie(request, env as any, { home, admin });
     if (response) return response;
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and

@@ -1,0 +1,17 @@
+{
+  "name": "pickie-hk-wishlist",
+  "main": "worker/cloudflare.ts",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pickie-hk-wishlist", "migrations_dir": "drizzle" }
+  ]
+}

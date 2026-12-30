@@ -2,6 +2,22 @@
 
 A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
 
+## 独立部署 Pickie
+
+`wrangler.standalone.jsonc` 部署商品图鉴、心愿单、采购清单和管理员后台。前台由 Cloudflare Workers 提供，匿名统计、审核与投稿图片存储在绑定的 D1 数据库中。完整站点使用 `worker/cloudflare.ts` 作为 Cloudflare Worker 入口。
+
+首次部署时，登录 Wrangler，创建 D1 数据库并记录返回的绑定配置，其中 `database_id` 为 Cloudflare 返回的数据库 ID。执行数据库初始化命令后再发布。
+
+```sh
+npx wrangler d1 create pickie-hk-wishlist --location apac --config wrangler.standalone.jsonc
+npx wrangler d1 migrations apply DB --remote --config wrangler.standalone.jsonc
+npx wrangler d1 execute DB --remote --file worker/cloudflare-submission-images.sql --config wrangler.standalone.jsonc
+npx wrangler deploy --config wrangler.standalone.jsonc
+npx wrangler secret put PICKIE_ADMIN_PASSWORD --config wrangler.standalone.jsonc
+```
+
+最后一条命令在 Cloudflare 中设置管理员密码。使用至少 24 个字符的随机密码。管理员访问 `/admin` 时以 `admin` 为用户名，密码由部署者保管。后续使用相同配置执行 `npx wrangler deploy` 更新。
+
 ## Prerequisites
 
 - Node.js `>=22.13.0`
@@ -15,7 +31,7 @@ The Sites initializer copies the shared starter and selects managed-linux only w
 
 Run `node <plugin-root>/scripts/configure-execution-profile.mjs` only when the profile is unknown for the current checkout and environment. Profile changes do not alter tracked source or require reinstalling otherwise-valid dependencies; restart an existing preview to use the new selection. Do not commit or upload `.sites-runtime/`.
 
-This starter does not use `wrangler.jsonc`.
+The Sites build supplies its own Worker configuration. The checked-in `wrangler.standalone.jsonc` is for standalone Cloudflare deployment.
 
 Publish archives outside the source checkout or under its ignored `outputs/` directory. Local `.env*`, `.dev.vars*`, TypeScript build state, and tool runtime directories are ignored; keep the hosting manifest, migrations, and authored scripts in source control.
 

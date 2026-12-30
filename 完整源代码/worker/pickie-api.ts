@@ -1,6 +1,6 @@
-import html from "./pickie.html?raw";
-import adminHtml from "./admin.html?raw";
-type Env = Cloudflare.Env & {DB:D1Database,BUCKET:R2Bucket,PICKIE_ADMIN_EMAIL?:string};
+type Env = Cloudflare.Env & {DB:D1Database,PICKIE_ADMIN_EMAIL?:string};
+type Pages = { home: string; admin: string };
+type AdminAccess = { authorized: boolean; challenge: () => Response };
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 const page=(body:string,status=200)=>new Response(body,{status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin"}});
 const day=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
@@ -25,17 +25,18 @@ function photoBytes(s:string){
   const ok=m[1]==="jpeg"?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:m[1]==="png"?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:bin.startsWith("RIFF")&&bin.slice(8,12)==="WEBP";
   return ok?{bytes,mime:"image/"+m[1]}:null;
 }
-export async function pickie(request:Request,env:Env):Promise<Response|null>{
- const url=new URL(request.url),p=url.pathname,method=request.method,admin=isAdmin(request,env);
- if(p==="/"||p==="/index.html")return page(html);
+export async function pickie(request:Request,env:Env,pages:Pages,access?:AdminAccess):Promise<Response|null>{
+ const url=new URL(request.url),p=url.pathname,method=request.method,admin=access?.authorized??isAdmin(request,env);
+ if(p==="/"||p==="/index.html")return page(pages.home);
  if(p==="/admin"||p==="/admin/"){
+  if(access)return admin?page(pages.admin):access.challenge();
   if(!request.headers.get("oai-authenticated-user-id"))return Response.redirect(new URL("/signin-with-chatgpt?return_to=%2Fadmin",url),302);
   if(!admin)return page("<meta charset=utf-8><title>无权限</title><p>此后台只对 Pickie 管理员开放。</p><a href='/signout-with-chatgpt?return_to=%2Fadmin'>切换登录账号</a>",403);
-  return page(adminHtml);
+  return page(pages.admin);
  }
  if(!p.startsWith("/api/"))return null;
  try{
-  if(p.startsWith("/api/admin/")&&!admin)return err("管理员登录后可访问",403);
+  if(p.startsWith("/api/admin/")&&!admin)return access?.challenge()??err("管理员登录后可访问",403);
   if(method==="POST"&&!sameOrigin(request))return err("无效请求",403);
   if(p==="/api/catalog"&&method==="GET"){
    const rows=await all(env.DB,"SELECT id,type,target,name,category,series,price,photo FROM submissions WHERE status='approved' ORDER BY reviewed ASC");
@@ -45,8 +46,14 @@ export async function pickie(request:Request,env:Env):Promise<Response|null>{
    const id=p.split("/").pop()||"";if(!uuid(id))return err("未找到",404);
    const row=await env.DB.prepare("SELECT photo,status FROM submissions WHERE id=?").bind(id).first<{photo:string,status:string}>();
    if(!row?.photo||(!admin&&row.status!=="approved"))return err("未找到",404);
-   const obj=await env.BUCKET.get(row.photo);if(!obj)return err("未找到",404);
-   return new Response(obj.body,{headers:{"Content-Type":obj.httpMetadata?.contentType||"image/jpeg","Cache-Control":row.status==="approved"?"public, max-age=3600":"private, no-store","X-Content-Type-Options":"nosniff"}});
+   const headers={"Cache-Control":row.status==="approved"?"public, max-age=3600":"private, no-store","X-Content-Type-Options":"nosniff"};
+   if(env.BUCKET){
+    const obj=await env.BUCKET.get(row.photo);if(!obj)return err("未找到",404);
+    return new Response(obj.body,{headers:{...headers,"Content-Type":obj.httpMetadata?.contentType||"image/jpeg"}});
+   }
+   const image=await env.DB.prepare("SELECT data,mime FROM submission_images WHERE id=?").bind(id).first<{data:number[],mime:string}>();
+   if(!image)return err("未找到",404);
+   return new Response(Uint8Array.from(image.data),{headers:{...headers,"Content-Type":image.mime}});
   }
   if(p==="/api/event"&&method==="POST"){
    const b=await readJson(request,2500),visitor=text(b.visitor,36),kind=text(b.kind,30),id=text(b.id,36);
@@ -69,9 +76,13 @@ export async function pickie(request:Request,env:Env):Promise<Response|null>{
    const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE visitor=? AND created>?").bind(visitor,Date.now()-86400000).first<number>("n");
    if(Number(n)>=15)return err("今天提交次数已达上限，请明天再试",429);
    const id=crypto.randomUUID(),key=ph?"contributions/"+id:null;
-   if(ph&&key)await env.BUCKET.put(key,ph.bytes,{httpMetadata:{contentType:ph.mime}});
-   try{await env.DB.prepare("INSERT INTO submissions(id,visitor,type,target,name,category,series,price,note,photo,status,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,visitor,type,target,name,category,series,price,note,key,"pending",Date.now()).run();}
-   catch(e){if(key)await env.BUCKET.delete(key);throw e;}
+   const insert=env.DB.prepare("INSERT INTO submissions(id,visitor,type,target,name,category,series,price,note,photo,status,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,visitor,type,target,name,category,series,price,note,key,"pending",Date.now());
+   if(ph&&key&&env.BUCKET){
+    await env.BUCKET.put(key,ph.bytes,{httpMetadata:{contentType:ph.mime}});
+    try{await insert.run();}catch(e){await env.BUCKET.delete(key);throw e;}
+   }else if(ph){
+    await env.DB.batch([insert,env.DB.prepare("INSERT INTO submission_images(id,mime,data) VALUES(?,?,?)").bind(id,ph.mime,ph.bytes)]);
+   }else{await insert.run();}
    return json({ok:true,id});
   }
   if(p==="/api/admin/dashboard"&&method==="GET"){
